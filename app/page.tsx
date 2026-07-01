@@ -1,65 +1,101 @@
-import Image from "next/image";
+"use client";
+import {
+  Box,
+  Button,
+  Card,
+  CardContent,
+  TextField,
+  Typography,
+} from "@mui/material";
+import ModalAddTask from "./modal-add-task";
+import { useShowModal } from "@/hook/useShowModal";
+import { useTasksStore } from "@/stores/tasksStore";
+import { CardHome } from "./components/cardHome";
+import { useState } from "react";
 
 export default function Home() {
+  const { handleModdal, showModl } = useShowModal();
+  const tasks = useTasksStore((state) => state.tasks);
+  const [search, setSearch] = useState("");
+
+  const searchData = search.toLocaleLowerCase().trim();
+  const dataFilter = tasks.filter((item) => {
+    
+    return item.title.includes(searchData);
+  });
+  const addModal = () => {
+    handleModdal();
+  };
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+    <Box
+      component="main"
+      sx={{
+        minHeight: "100vh",
+        px: { xs: 3, md: 6 },
+        py: { xs: 4, md: 6 },
+        background:
+          "radial-gradient(circle at top left, rgba(0,215,255,0.16), transparent 20%), radial-gradient(circle at 80% 0%, rgba(124,58,237,0.16), transparent 18%), #040813",
+      }}
+    >
+      <Box
+        display="flex"
+        gap={2}
+        width="100%"
+        flexDirection={{ xs: "column", md: "row" }}
+      >
+        <Card
+          sx={{
+            height: 400,
+            width: { xs: "100%", md: "25%" },
+            order: { xs: 2, md: 1 },
+          }}
+        >
+          sis
+        </Card>
+
+        <Box
+          sx={{
+            width: { xs: "100%", md: "75%" },
+            order: { xs: 1, md: 2 },
+          }}
+        >
+          <Card sx={{ mb: 2 }}>
+            <CardContent>
+              <Box
+                display="flex"
+                justifyContent="space-between"
+                alignItems="center"
+                gap={{ xs: 2 }}
+              >
+                <TextField
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="buscar tarea"
+                  fullWidth
+                  sx={{ maxWidth: 800 }}
+                />
+                <Button onClick={addModal} sx={{ fontSize: 12 }} variant="contained">
+                  Agregar tarea
+                </Button>
+              </Box>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <Box sx={{ p: 2 }}>
+              {tasks.length === 0 ? (
+                <Typography color="text.secondary">No hay tareas aún.</Typography>
+              ) : dataFilter.length === 0 ? (
+                <Typography color="text.secondary">{`No se encontraron tareas para "${search}".`}</Typography>
+              ) : (
+                dataFilter.map((task) => <CardHome key={task.id} item={task} />)
+              )}
+            </Box>
+          </Card>
+        </Box>
+      </Box>
+
+      <ModalAddTask close={handleModdal} open={showModl} />
+    </Box>
   );
 }
