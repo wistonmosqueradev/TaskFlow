@@ -1,4 +1,4 @@
-import { TaskStatus, useTasksStore } from "@/stores/tasksStore";
+import { Task, TaskStatus, useTasksStore } from "@/stores/tasksStore";
 import {
   Box,
   Button,
@@ -9,19 +9,42 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
-import React, { FC, FormEvent, useState } from "react";
+import React, { FC, FormEvent, useEffect, useState } from "react";
 
 interface modalProps {
   open: boolean;
   close: () => void;
+  openEdit?: boolean;
+  taskToEdit: Task | null;
 }
 
-const ModalAddTask: FC<modalProps> = ({ close, open }) => {
+const ModalAddTask: FC<modalProps> = ({
+  close,
+  open,
+  openEdit,
+  taskToEdit,
+}) => {
   const addTask = useTasksStore((state) => state.addTask);
+  const updateTask = useTasksStore((state) => state.updateTask);
+
   const [status, setStatus] = useState<TaskStatus>("pendiente");
   const [dueDate, setDueDate] = useState("");
   const [description, setDescription] = useState("");
   const [title, setTitle] = useState("");
+
+  useEffect(() => {
+    if (open && openEdit && taskToEdit) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setDescription(taskToEdit.description);
+      setTitle(taskToEdit.title);
+      setDueDate(taskToEdit.dueDate);
+      setStatus(taskToEdit.status);
+    } else {
+      setDescription("");
+      setTitle("");
+      setDueDate("");
+    }
+  }, [open, openEdit, taskToEdit]);
 
   const hasData =
     title.trim() !== "" || description.trim() !== "" || dueDate !== "";
@@ -32,7 +55,12 @@ const ModalAddTask: FC<modalProps> = ({ close, open }) => {
     if (!title.trim() && !description.trim() && !dueDate) return;
 
     const data = { status, dueDate, description, title };
-    addTask(data);
+
+    if (openEdit && taskToEdit) {
+      updateTask(taskToEdit.id, data);
+    } else {
+      addTask(data);
+    }
 
     setDescription("");
     setTitle("");
@@ -45,7 +73,7 @@ const ModalAddTask: FC<modalProps> = ({ close, open }) => {
     <Modal open={open} onClose={close}>
       <Box sx={styleContaineModal} component={"form"} onSubmit={handleTask}>
         <Typography variant="h4" fontWeight={700} textAlign={"center"} mb={4}>
-          Nueva Tarea
+          {openEdit ? "Editar Tarea " : "Nueva Tarea"}
         </Typography>
 
         <Stack spacing={2}>
@@ -92,7 +120,7 @@ const ModalAddTask: FC<modalProps> = ({ close, open }) => {
               Cancelar
             </Button>
             <Button disabled={!hasData} type="submit" variant="contained">
-              Agregar tarea
+              {openEdit ? "Guardar Cambios" : "Agregar tarea"}
             </Button>
           </Box>
         </Stack>
