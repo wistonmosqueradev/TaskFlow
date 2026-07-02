@@ -26,6 +26,9 @@ const theme = createTheme({
   },
   typography: {
     fontFamily: "var(--font-geist-sans), Inter, sans-serif",
+   button:{
+  textTransform: 'none'
+    }
   },
 });
 
